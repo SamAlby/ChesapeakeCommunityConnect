@@ -18,6 +18,9 @@
     {%else%}
     Your report has been received.
     {%endif%}
+    {%if msg%}
+    <br>{{msg}}<br>
+    {%endif%}
 
     <h1>{{post.title}}</h1>
     <br>

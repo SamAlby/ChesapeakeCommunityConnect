@@ -1,6 +1,5 @@
 from django.core import serializers
 from django.shortcuts import render, redirect
-from account import views
 from django.urls import reverse
 from .models import *
 from django.http import HttpResponse
@@ -11,11 +10,36 @@ from django.db.models import Q
 import googlemaps
 from datetime import datetime
 from Janitor.forms import PostRepForm
-from django.shortcuts import get_object_or_404, render
-from .models import MapPost
+from .models import MapPost, MapTag
+
+
 
 def viewMap(request):
     posts = MapPost.objects.filter(visibility=1) #begin by fetching visible posts from database
+    madePostSuccess = False #assume the user did not just post
+    if(request.method=="POST"): #if the request was a post, it is an attempt to create a post
+        postingForm= MakePostForm(request.POST) #create the posting form instance and populate it with the data in the POST request
+        madePostSuccess = postingForm.is_valid() #if the data is valid (more info on this in mapViewer/forms.py)
+        if madePostSuccess: #if the post is good to go
+            userInz=Member.objects.get(pk=request.session['user']) #get user's member instance from session\
+            if len(postingForm.cleaned_data['content']) > 35: #if content overflows the preview length
+                disc = postingForm.cleaned_data['content'][slice(0,35)] + "..." #create description to act as a preview
+            else:
+                disc = postingForm.cleaned_data['content'] #otherwise just use content to describe
+            vis=0
+            if request.session['rank'] > 1:
+                vis=1
+            postInz=MapPost.objects.create(title=postingForm.cleaned_data['title'], #actually create the post instance in the database
+                                   content=postingForm.cleaned_data['content'],
+                                   author=userInz,
+                                   description=disc,
+                                   geoCode=postingForm.cleaned_data['geoResult'][0],
+                                   visibility=vis
+                                   )
+            if postingForm.cleaned_data['tags']:
+                postInz.tags.set(postingForm.cleaned_data['tags']) #set the post's tags according to selected tags
+    else: #if not POST, create a post form with no initial data
+        postingForm = MakePostForm()
     contQuery = request.GET.get("q") #get content and tag query from url
     tagQuery = request.GET.getlist("t")
     searchForm = SearchPostsForm(request.GET) #create a search form from url
@@ -27,7 +51,9 @@ def viewMap(request):
     widgets = serializers.serialize('json', posts) #serialize posts as JSON for google maps
     #print(widgets)  # Temporary print statement to check the output
     return render(request, 'mapViewer/mapPage.html', {'widgets': widgets,
-                                                      'searchForm' : searchForm,}) #render template
+                                                      'postForm' : postingForm,
+                                                      'searchForm' : searchForm,
+                                                      'hasPosted': madePostSuccess}) #render template
 
 
 
@@ -45,13 +71,12 @@ def post_list(request):
     return render(request, "mapViewer/listPosts.html", {"postList" : posts,
                                                         "form" : form})
 
+
 #this is practice of using url args and absolute URLs of a model. see models.py and urls.py to see how its working
 def post_detail(request, want):
-    msg=""
     hasReported=False
     if MapPost.objects.filter(pk=want).exists():
         lookAt= MapPost.objects.get(pk=want)
-        files = PostFile.objects.filter(post=lookAt)
         if request.method == 'POST':
             reporter = PostRepForm(request.POST)
             hasReported = reporter.is_valid()
@@ -60,14 +85,28 @@ def post_detail(request, want):
         else:
             reporter = PostRepForm(initial={'post':lookAt})
         if lookAt.visibility>0 or request.session.get('rank',0)>1 or lookAt.author.pk==request.session.get('user',-1):
-            
-            if lookAt.visibility==0:
-                msg="Your post is currently pending approval and only visible to you."
-            elif lookAt.visibility == -1:
-                msg="Your post has been denied for the following reason: {0}.\nTo resubmit, please create a new post.".format(lookAt.description)
             return render(request, "mapViewer/viewPost.html", {"post" : lookAt,
                                                                "form" : reporter,
-                                                               "hasReported" : hasReported,
-                                                               "files" : files,
-                                                               "msg" : msg,})
+                                                               "hasReported" : hasReported})
     return redirect(reverse("mapViewer:default"))
+
+
+
+def get_posts_and_tags(request):
+    posts = MapPost.objects.filter(visiblity=1)
+    tags = MapTag.objects.all()
+
+    post_data = []
+    for post in posts:
+        if post.geoCode:
+            post_data.append({
+                "id": post.id,
+                "title": post.title,
+                "description": post.description,
+                "geoCode": post.geoCode,
+                "tags": [tag.name for tag in post.tags.all()]
+            })
+    
+    tag_data = [tag.name for tag in tags]
+
+    return JsonResponse({"posts": post_data, "tags": tag_data})

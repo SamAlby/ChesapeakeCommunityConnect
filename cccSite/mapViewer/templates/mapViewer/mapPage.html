@@ -5,7 +5,7 @@
 <link rel="stylesheet" type="text/css" href="{% static 'mapViewer/mappagestyle.css' %}">
 <title>Chesapeake Community Connect - Map</title>
 
-<!--the defer guarantees that 
+<!--the defer guarantees that TEST
     a) the HTML loads pre JS execution so elements referenced in the script exist
     b) the API script is executed AFTER our script file is loaded and so the callback function works
     c) the widgets are rendered such that our script file can access them
@@ -13,7 +13,7 @@
 <script src="{% static 'mapViewer/map-script.js' %}" defer></script>
 {{widgets|json_script}}
 <script
-    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBKcBxdWnx-AIYQfA-NQKUR1cRXeF9fAiI&libraries=places&callback=initMap" defer></script>
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBN4e1y8ECEgsg_8U6xO02_2InU8G8I8cM&libraries=places&callback=initMap" defer></script>
 
 {% endblock head %}
 
@@ -38,8 +38,21 @@
                     {% endfor %}
                 </div>
             </div>
-            <input type="submit" id="search-btn" class="button" value="Submit">
+            <input type="submit" id="search-btn" class="button_CCC" value="Submit">
         </form>
     </div>
-    
+
+      <!-- Tutorial Section -->
+    <div id="help-section" style="margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 8px;">
+        <li> </li>
+        <h2>How to Use the Map:</h2>
+        <ol style="line-height: 1.6; list-style-type: none; padding-left: 20px;">
+            <li>Move your mouse with two fingers or touchscreen to move around the map.</li>
+            <li>Click on a marker to see more details about that location.</li>
+            <li>Use the search bar to find organizations or resources nearby.</li>
+            <li>Use the checkboxes to filter pinned locations on the map and narrow what's displayed</li>
+            <li>Click the “Reset View” button to return to the default map view.</li>
+        </ol>
+    </div>
+  
 {% endblock content %}

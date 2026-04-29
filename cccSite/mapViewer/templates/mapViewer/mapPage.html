@@ -3,41 +3,86 @@
 
 {% block head %}
 <link rel="stylesheet" type="text/css" href="{% static 'mapViewer/mappagestyle.css' %}">
+<link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
 <title>Chesapeake Community Connect - Map</title>
 
-<!--the defer guarantees that 
+<!--the defer guarantees that TEST
     a) the HTML loads pre JS execution so elements referenced in the script exist
     b) the API script is executed AFTER our script file is loaded and so the callback function works
     c) the widgets are rendered such that our script file can access them
 -->
-<script src="{% static 'mapViewer/map-script2.js' %}" defer></script>
+<script src="{% static 'mapViewer/map-script.js' %}" defer></script>
 {{widgets|json_script}}
 <script
-    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAH_5F4XRcZh8_OZib8cUD-DoE7ust60lc&libraries=places&callback=initMap" defer></script>
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBN4e1y8ECEgsg_8U6xO02_2InU8G8I8cM&libraries=places&callback=initMap" defer></script>
 
 {% endblock head %}
 
 {% block content %}
-    <!-- Map Section -->
-    <div id="left">
-        <div id="map"></div>
-    </div>
+<div class="site-shell site-font">
+  <div class="site-shell__aurora" aria-hidden="true"></div>
+  <div class="site-shell__pattern" aria-hidden="true"></div>
+  <div class="site-shell__inner">
+    <header class="site-hero--gradient" aria-labelledby="map-page-title">
+      <div class="site-hero__inner">
+        <span class="site-hero__mark" aria-hidden="true"><i class="bx bx-map-alt"></i></span>
+        <div class="site-hero__text">
+          <span class="site-hero__kicker">Chesapeake Community Connect</span>
+          <h1 id="map-page-title" class="site-hero__title">Explore the map</h1>
+          <p class="site-hero__lede">
+            Use the interactive map below to explore community organizations and services in the Chesapeake area.
+            Zoom in or out to browse locations, and click any marker for details.
+            Use the search panel to filter by name or category.
+          </p>
+        </div>
+      </div>
+    </header>
 
-    
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Submit</button>
-    </form>    
+    <div class="site-main site-main--map">
+      <div class="map-page-layout">
+        <div class="map-page-layout__map" id="left">
+          <div id="map" role="presentation" aria-label="Interactive map of forums"></div>
+        </div>
 
-    <div id="search">
-        <form action="{% url 'mapViewer:default' %}" id="contact-form" method="get">
-            {{searchForm.q}}
-            <div id="scroll-box">
-                {{searchForm.t}}
+        <aside class="map-page-layout__search map-search-panel" id="search" aria-label="Search and filter map pins">
+          <div class="map-search-panel__head">
+            <h2 class="map-search-panel__title">Filter the map</h2>
+            <p class="map-search-panel__intro">Narrow pins by text or topic, then apply.</p>
+          </div>
+          <form action="{% url 'mapViewer:default' %}" id="contact-form" method="get" class="map-search-form">
+            <div class="map-search-block">
+              <label class="map-search-label" for="{{ searchForm.q.id_for_label }}">Name or keywords</label>
+              {{ searchForm.q }}
             </div>
-            <input type="submit" id="search-btn" class="button" value="Submit">
-        </form>
+            <div class="map-search-block map-search-block--tags">
+              <span class="map-search-label" id="map-topics-label">Topics</span>
+              <p class="map-search-hint" id="map-topics-hint">Select any combination. Forums must match all chosen tags.</p>
+              <div id="scroll-box" class="map-tag-scroll" role="group" aria-labelledby="map-topics-label" aria-describedby="map-topics-hint">
+                <div id="id_t">
+                  {% for choice in searchForm.t %}
+                  <div class="map-tag-row">
+                    <label for="{{ choice.id_for_label }}">
+                      {{ choice.tag }}
+                      <span>{{ choice.choice_label }}</span>
+                    </label>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="map-search-actions">
+              <button type="submit" id="search-btn" class="map-filter-btn">
+                <span class="map-filter-btn__text">Apply filters</span>
+              </button>
+              {% if request.GET %}
+              <a class="map-filter-clear" href="{% url 'mapViewer:default' %}">Clear filters</a>
+              {% endif %}
+            </div>
+          </form>
+        </aside>
+      </div>
     </div>
-    
+  </div>
+</div>
+
 {% endblock content %}

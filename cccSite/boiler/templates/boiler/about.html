@@ -1,81 +1,63 @@
-{%extends "base/base.html"%}
-{%block head%}
+{% extends "base/base.html" %}
+{% block head %}
 {% load static %}
 
-<script src="https://accounts.google.com/gsi/client" async></script>
 <link rel="stylesheet" type="text/css" href="{% static 'boiler/aboutstyle.css' %}">
+<link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
 <title>Chesapeake Community Connect - About</title>
-{%endblock head%}
+{% endblock head %}
 {% block content %}
-<div id="content">
-</div>
-<div>
-    <!--Banner image under nav bar-->
-    <img src="{%static 'base/assets/about_smcm.png' %}" alt="smcmPic" id="pic1">
+<div class="site-shell site-font">
+  <div class="site-shell__aurora" aria-hidden="true"></div>
+  <div class="site-shell__pattern" aria-hidden="true"></div>
+  <div class="site-shell__inner">
+    <div class="site-main">
+      <header class="site-page-header" aria-labelledby="about-title">
+        <h1 id="about-title" class="site-page-header__title">About us</h1>
+        <p class="site-page-header__subtitle">
+          The Software Startup Simulator capstone and the teams behind Chesapeake Community Connect.
+        </p>
+      </header>
 
-</div>
-<body class="aboutBody">
-    <div class="header">
+      <img src="{% static 'base/assets/about_smcm.png' %}" alt="St. Mary's College of Maryland" class="site-about-banner">
+
+      <section class="site-about-section" aria-labelledby="capstone-title">
+        <h2 id="capstone-title">Software Startup Simulator Capstone</h2>
+        <div class="site-about-media">
+          <img src="{% static 'base/assets/capstonestockpic.png' %}" alt="Whiteboard with text Capstone Project">
+        </div>
+        <p>
+          The Software Startup Simulator Capstone is a unique opportunity for students in the St. Mary's
+          College Computer Science Department to participate in a real-world development project that gives participants a
+          corporate-like experience, by working within specialized teams to create a software application in hopes of
+          assisting local businesses in their application development needs.
+        </p>
+      </section>
+
+      <section class="site-about-section" aria-labelledby="qa-title">
+        <h2 id="qa-title">About the QA team</h2>
+        <div class="site-about-media">
+          <img src="{% static 'base/assets/qapic.webp' %}" alt="QA team image">
+        </div>
+        <p>
+          The Quality Assurance Team is in charge of all documentation regarding the product, running and
+          testing all of the developed applications created by the Research and Development Team, and
+          identifying and reporting errors, ensuring a fully functional product for the client.
+        </p>
+      </section>
+
+      <section class="site-about-section" aria-labelledby="rnd-title">
+        <h2 id="rnd-title">About the R&amp;D team</h2>
+        <div class="site-about-media">
+          <img src="{% static 'base/assets/rndpic.jpeg' %}" alt="R&amp;D team image">
+        </div>
+        <p>
+          The Research and Development team’s role is to conduct the research necessary to provide a worthy
+          product and use all available tools to develop this product. They are also responsible for
+          developing new and wanted features for the client, and improving and renewing existing products.
+        </p>
+      </section>
     </div>
-    <div id="content">
-        <!--Div for capstone description -->
-        <div class="container">
-            <h4>
-                <div class="wrapper">
-                    <img src="{%static 'base/assets/capstonestockpic.png' %}" alt="capstoneLogo" id="pic2">
-
-                </div>
-                Software Startup Simulator Captsone
-            </h4>
-            <div class="wrapper">
-                <p>
-                    The Software Startup Simulator Captsone is a unique opportunity for students in the St. Mary's
-                    College Computer Science
-                    Department to participate in a real-world development project that gives participants a
-                    corporate-like
-                    experience, by working within specialized teams to create a software application in hopes of
-                    assisting
-                    local businesses in their application development needs.
-
-                </p>
-            </div>
-        </div>
-        
-        <!--Description for QA-->
-        <div class="containerR">
-            <h4>
-                <div class="wrapper">
-                    <img src="{%static 'base/assets/qapic.webp' %}" alt="capstoneLogo" id="pic2">
-
-                </div>
-                About the QA Team
-            </h4>
-            <div class="wrapper">
-                <p>
-                    The Quality Assurance Team is in charge of all documentation regarding the product, running and
-                    testing all of the developed applications created by the Research and Development Team, and
-                    identifying and reporting errors, ensuring a fully functional product for the client.
-                </p>
-            </div>
-        </div>
-
-        <!--Description for RND-->
-        <div class="containerL">
-            <h4>
-                <div class="wrapper">
-                    <img src="{%static 'base/assets/rndpic.jpeg' %}" alt="capstoneLogo" id="pic2">
-                </div>
-                About the R & D Team
-            </h4>
-            <div class="wrapper">
-                <p>
-                    The Research and Development team’s role is to conduct the research necessary to provide a worthy
-                    product and use all available tools to develop this product. They are also responsible for
-                    developing new and wanted features for the client, and improving and renewing existing products.
-                </p>
-            </div>
-        </div>
-
-    </div>
-</body>
+  </div>
+</div>
 {% endblock content %}

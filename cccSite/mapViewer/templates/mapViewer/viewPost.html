@@ -3,6 +3,18 @@
 
 {% block head %}
 <title>Chesapeake Community Connect - Map</title>
+<link rel="stylesheet" type="text/css" href="{% static 'mapViewer/viewforum.css' %}">
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+
+
+<script src="{% static 'mapViewer/forumview.js' %}" defer></script>
+{{forum.geoCode|json_script}}
+{{ forumData|json_script:"forumData" }}
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBKcBxdWnx-AIYQfA-NQKUR1cRXeF9fAiI&libraries=places&callback=initMap" defer></script>
 {% endblock head %}
 
 {% block content %}

@@ -1,44 +1,109 @@
-{%extends "base/base.html"%}
-{%block head%}
+{% extends "base/base.html" %}
+{% block head %}
 {% load static %}
-{%block accHead%}
+
+<link rel="stylesheet" type="text/css" href="{% static 'account/accountBasestyle.css' %}">
+<link href="https://unpkg.com/boxicons@2.1.1/css/boxicons.min.css" rel="stylesheet">
+{% block account_extra_css %}{% endblock %}
+
+{% block accHead %}
 <title>Chesapeake Community Connect - Contributors</title>
-{%endblock accHead%}
-{%endblock head%}
+{% endblock accHead %}
+
+{% endblock head %}
+
 {% block content %}
-<div class="body">  
-    <ul style="position:fixed;width: 15%;">
-        <li><a class="button" href="">Search Contributors</a></li>
-        {%if rank > 0%}
-        <li><a class="button" href="{%url 'account:default' %}">My Account</a></li>
-        <li><a class="button" href="{%url 'account:manage' %}">Edit Account</a></li>
-        <li><a class="button" href="">Pending Posts</a></li>
-        <li><form action= "{% url 'account:signout'%}" method = "post">{%csrf_token%}
-            <input type="submit" value="Sign Out">
-        </form></li>
-        {%else%}
-        <li><a class="button" href="{% url 'account:signin' %}">Sign In</a></li>
-        {%endif%}
-    </ul>
+<div class="account-shell" id="account-area">
+  <div class="account-shell__aurora" aria-hidden="true"></div>
+  <div class="account-shell__pattern" aria-hidden="true"></div>
+  <div class="account-shell__inner">
+    <div class="account-layout">
+      {% if user.is_authenticated and rank > 0 %}
+      <aside class="account-nav" aria-label="Contributor navigation">
+        <div class="account-nav__head">
+          <div class="account-nav__head-top">
+            <span class="account-nav__head-line" aria-hidden="true"></span>
+            <div>
+              <p class="account-nav__head-title">Contributor</p>
+              <div class="account-nav__feature">
+                <span class="account-nav__feature-icon" aria-hidden="true"><i class="bx bx-group"></i></span>
+                <div class="account-nav__feature-body">
+                  <span class="account-nav__feature-kicker">Signed in</span>
+                  <span class="account-nav__feature-title">{{ request.session.name|default:user.username }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="account-nav__tabs" role="list">
+          <li>
+            <a href="{% url 'account:account_list' %}" class="account-nav__tab{% if request.resolver_match.url_name == 'account_list' %} is-active{% endif %}">
+              <i class="bx bx-search-alt" aria-hidden="true"></i>
+              <span class="account-nav__tab-text">Search contributors</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'account:create_forum' %}" class="account-nav__tab{% if request.resolver_match.url_name == 'create_forum' %} is-active{% endif %}">
+              <i class="bx bx-message-square-add" aria-hidden="true"></i>
+              <span class="account-nav__tab-text">Create forum</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'account:my_forums' %}" class="account-nav__tab{% if request.resolver_match.url_name == 'my_forums' %} is-active{% endif %}">
+              <i class="bx bx-collection" aria-hidden="true"></i>
+              <span class="account-nav__tab-text">My forums</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'account:default' %}" class="account-nav__tab{% if request.resolver_match.url_name == 'default' %} is-active{% endif %}">
+              <i class="bx bxs-user-account" aria-hidden="true"></i>
+              <span class="account-nav__tab-text">My account</span>
+            </a>
+          </li>
+        </ul>
+        <div class="account-nav__footer">
+          <p class="account-nav__footer-label">Session</p>
+          <form class="account-nav__form" action="{% url 'account:signout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="account-nav__signout">
+              <span class="account-nav__signout-icon" aria-hidden="true"><i class="bx bx-log-out"></i></span>
+              <span class="account-nav__signout-text">
+                <span class="account-nav__signout-title">Sign out</span>
+                <span class="account-nav__signout-sub">End your session</span>
+              </span>
+            </button>
+          </form>
+        </div>
+      </aside>
+      {% endif %}
 
-    {%block accountFunc%} Welcome to the account interface. {% endblock accountFunc %}
-
+      <div class="account-main account-main--surface{% if not user.is_authenticated or rank == 0 %} account-main--guest-wide{% endif %}">
+        {% if messages %}
+        <ul class="account-messages" role="list">
+          {% for message in messages %}
+          <li class="account-message account-message--{{ message.level_tag }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% block accountFunc %}
+          Welcome to the account interface.
+        {% endblock accountFunc %}
+      </div>
+    </div>
+  </div>
 </div>
+
 <script>
-  // Script for smooth accordions
   var acc = document.getElementsByClassName("accordion");
-  var i;
-  for (i = 0; i < acc.length; i++) {
+  for (let i = 0; i < acc.length; i++) {
       acc[i].addEventListener("click", function () {
           this.classList.toggle("active");
           var panel = this.nextElementSibling;
-          if (panel.style.maxHeight) {
-              panel.style.maxHeight = null;
-          } else {
-              panel.style.maxHeight = panel.scrollHeight + "px";
-          }
+          panel.style.maxHeight = panel.style.maxHeight ? null : panel.scrollHeight + "px";
       });
   }
-
 </script>
+
+{% block account_extra_js %}{% endblock %}
+
 {% endblock content %}

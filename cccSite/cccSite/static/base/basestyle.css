@@ -11,9 +11,17 @@ body, h1, h2, p, ul, li {
 
 /* Overall styling */
 body {
+<<<<<<< HEAD
+    background-color: var(--background);
+    color: #000;
+    line-height: 1.6; /* The height of the space where the text resides. */
+    overflow-x: hidden; /* Contain full-bleed sections (e.g. contributor shell) without horizontal scroll */
+    overflow-y: auto;
+=======
     background-color: #f3f3f3; /* Grey background */
     color: #000; /* Black text color for body */
     line-height: 1.6;
+>>>>>>> development
 }
 
 /* Header styling */
@@ -45,6 +53,16 @@ nav a {
     border-radius: 5px;
     transition: color 0.3s, background-color 0.3s; /* Smooth color transition on hover */
 }
+
+.profile-pic-navbar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
 
 nav a:hover {
     background-color: #f3c10d; /* Yellow background on hover */
